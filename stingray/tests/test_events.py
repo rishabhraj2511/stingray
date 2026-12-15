@@ -279,6 +279,15 @@ class TestEvents(object):
         assert ((ev.filter_detector_id(detector_id=1)).main_array_length) == 453
         assert ((ev.filter_detector_id(detector_id=[1])).main_array_length) == 453
 
+    @pytest.mark.parametrize(
+        "detector_id, expected_times", [(np.int64(2), [1, 3]), ([np.int32(2), 7], [1, 3, 4])]
+    )
+    def test_filter_numpy_detector_ids(self, detector_id, expected_times):
+        """NumPy detector IDs should select only matching events, alone or in a list."""
+        ev = EventList(time=[1, 2, 3, 4], detector_id=np.array([2, 5, 2, 7]))
+        filtered = ev.filter_detector_id(detector_id)
+        np.testing.assert_array_equal(filtered.time, expected_times)
+
     def test_fits_with_additional(self):
         """Test that fits works with a standard event list
         file.

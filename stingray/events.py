@@ -17,7 +17,7 @@ from .gti import generate_indices_of_boundaries
 from .io import pi_to_energy, get_file_extension
 from .io import FITSTimeseriesReader
 from .lightcurve import Lightcurve
-from .utils import simon, njit
+from .utils import simon, njit, is_int
 from .utils import histogram
 
 __all__ = [
@@ -859,10 +859,10 @@ class EventList(StingrayTimeseries):
         Args:
             value: The value for which the mask returns 1
         """
-        if isinstance(value, int):
+        if is_int(value):
             col = self.detector_id
             return col == value
-        elif isinstance(value, list) and all(isinstance(i, int) for i in value):
+        elif isinstance(value, list) and all(is_int(i) for i in value):
             col = self.detector_id
             full_mask = col == value[0]
             for i in range(1, len(value)):
@@ -876,7 +876,7 @@ class EventList(StingrayTimeseries):
         Parameters
         ----------
         detector_id : int or list of int
-            The detector id, or list of detector ids, to select.
+            The detector ID or list of IDs to select. Python and NumPy integers are accepted.
 
         Other Parameters
         ----------------
