@@ -262,8 +262,9 @@ class TestFITSTimeseriesReader(object):
         assert np.all((all_ev.time > 80000000) & (all_ev.time < 80001024))
 
     @pytest.mark.parametrize("root_file_name", [None, "test"])
-    @pytest.mark.parametrize("gti_kind", ["same", "one", "multiple"])
+    @pytest.mark.parametrize("gti_kind", ["same", "one", "multiple", "full_first"])
     def test_read_apply_gti_lists(self, root_file_name, gti_kind):
+        """Yield or write every request even when the first uses the full GTI."""
         reader = FITSTimeseriesReader(self.fname, output_class=EventList)
         if gti_kind == "same":
             gti_list = [reader.gti]
@@ -271,6 +272,8 @@ class TestFITSTimeseriesReader(object):
             gti_list = [[[80000000, 80001024]]]
         elif gti_kind == "multiple":
             gti_list = [[[80000000, 80000512]], [[80000513, 80001024]]]
+        elif gti_kind == "full_first":
+            gti_list = [reader.gti, [[80000000, 80000100]]]
 
         evs = list(reader.apply_gti_lists(gti_list, root_file_name=root_file_name))
 

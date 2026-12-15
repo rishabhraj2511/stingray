@@ -1343,8 +1343,12 @@ class FITSTimeseriesReader(object):
 
         """
 
-        if len(new_gti_lists[0]) == len(self.gti) and np.all(
-            np.abs(np.asanyarray(new_gti_lists[0]).flatten() - self.gti.flatten()) < 1e-3
+        if (
+            len(new_gti_lists) == 1
+            and len(new_gti_lists[0]) == len(self.gti)
+            and np.all(
+                np.abs(np.asanyarray(new_gti_lists[0]).flatten() - self.gti.flatten()) < 1e-3
+            )
         ):
             ev = self[:]
             if root_file_name is None:

@@ -1124,8 +1124,9 @@ class TestStingrayTimeseriesSubclass:
         # This second gti will be ugly, larger than the original gti boundary
         assert np.isclose(ev0.gti[-1, 1], 80001100)
 
-    @pytest.mark.parametrize("gti_kind", ["same", "one", "multiple"])
+    @pytest.mark.parametrize("gti_kind", ["same", "one", "multiple", "full_first"])
     def test_read_apply_gti_lists(self, gti_kind):
+        """Each GTI list should yield a result even when the first spans the observation."""
         reader = FITSTimeseriesReader(self.fname, output_class=DummyStingrayTs)[:]
         if gti_kind == "same":
             gti_list = [reader.gti]
@@ -1133,6 +1134,8 @@ class TestStingrayTimeseriesSubclass:
             gti_list = [[[80000000, 80001024]]]
         elif gti_kind == "multiple":
             gti_list = [[[80000000, 80000512]], [[80000513, 80001024]]]
+        elif gti_kind == "full_first":
+            gti_list = [reader.gti, [[80000000, 80000100]]]
 
         evs = list(reader.apply_gti_lists(gti_list))
 
